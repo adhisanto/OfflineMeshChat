@@ -4,7 +4,7 @@ on:
   push:
     branches: [ noc-monitor ]
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,3 +19,9 @@ jobs:
         with:
           name: NocMonitor-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Simpan APK ke cabang apk-noc
+        run: |
+          mkdir out && cp app/build/outputs/apk/debug/app-debug.apk out/NocMonitor.apk
+          cd out && git init -q && git add NocMonitor.apk
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "APK NOC Monitor"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/apk-noc
